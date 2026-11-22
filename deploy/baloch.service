@@ -1,0 +1,9 @@
+[Unit]
+Description=Baloch Trader
+After=network.target
+[Service]
+WorkingDirectory=/opt/baloch
+ExecStart=/usr/bin/node /opt/baloch/server.js
+Restart=always
+[Install]
+WantedBy=multi-user.target

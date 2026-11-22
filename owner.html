@@ -1,0 +1,105 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Owner</title>
+<style>
+body{margin:0;background:#0b0d1f;color:#eee;font:15px sans-serif;padding:14px}
+h2{color:#ffd45c;margin:18px 0 8px}
+input,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #445;background:#151833;color:#fff;box-sizing:border-box}
+input{width:100%;margin:4px 0}
+button{background:#ffd45c;color:#000;font-weight:700;border:0;margin:4px 4px 4px 0}
+button.g{background:#2a2f55;color:#fff}
+.c{background:#151833;border-radius:12px;padding:10px;margin:8px 0}
+.k{font-family:monospace;color:#7dffb0;font-size:17px}
+.r{display:flex;gap:6px}
+.r input{width:auto;flex:1;min-width:0}
+small{color:#aab}
+#L{max-width:420px;margin:40px auto 0;padding:24px 20px;border-radius:20px;border:2px solid transparent;background:linear-gradient(#0f1330,#0f1330) padding-box,linear-gradient(135deg,#ff4d8d,#ffd45c,#4dffb8,#4d9bff) border-box}
+.lt{font-size:28px;font-weight:800;text-align:center;letter-spacing:1px;background:linear-gradient(90deg,#ff4d8d,#ffd45c,#4dffb8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ls{text-align:center;color:#cfd3ff;margin:4px 0 14px}
+#L input{padding:13px;border-radius:12px;border:1.5px solid #3a4180;background:#151a3d;color:#fff;font-size:16px}
+#L button{width:100%;margin:12px 0 0;padding:14px;border-radius:12px;font-size:17px;position:relative;overflow:hidden;background:linear-gradient(90deg,#ffd45c,#ff9f43);color:#000}
+#L button::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:sh 2.4s infinite}
+@keyframes sh{to{left:130%}}
+#lm{color:#ff8a8a;text-align:center;margin-top:10px}
+body{background:#0b0d1f;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 10%,rgba(255,77,141,.38),transparent 45%),radial-gradient(circle at 85% 20%,rgba(77,155,255,.38),transparent 45%),radial-gradient(circle at 50% 95%,rgba(77,255,184,.30),transparent 50%);animation:gl 12s ease-in-out infinite alternate}
+@keyframes gl{to{transform:scale(1.15) rotate(3deg);filter:hue-rotate(45deg)}}
+.c{background:rgba(21,24,51,.85);border:1px solid rgba(255,255,255,.12)}
+#nav{position:fixed;left:0;right:0;bottom:0;display:none;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(11,13,31,.93);border-top:1px solid rgba(255,255,255,.15);z-index:5}
+#nav button{flex:1;margin:0;padding:8px 4px;border-radius:12px;background:#1d2250;color:#cfd3ff;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+#nav button span{font-size:20px}
+#nav button.on{background:linear-gradient(135deg,#ff4d8d,#ffd45c);color:#000}
+body.has-nav{padding-bottom:95px}
+.pane{display:none}
+.pane.on{display:block}
+</style></head><body>
+<div id="L"><div class="lt">BALOCH TRADER</div><div class="ls">Owner Login</div><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button onclick="lg()">Login</button><div id="lm"></div></div>
+<div id="M" style="display:none">
+<h2>New key</h2>
+<input id="gp" placeholder="Mobile number" inputmode="tel">
+<input id="gd" value="30" inputmode="numeric"><small>Days valid</small><br>
+<button onclick="gen()">Generate key</button><div id="go"></div>
+<h2>Users</h2><input id="q" placeholder="Search number" oninput="ld()"><div id="ul"></div>
+<h2>Today Result</h2><div id="st">Loading...</div><h2>Sessions (Pakistan time)</h2><div id="ss"></div>
+<button class="g" onclick="addS()">+ Add session</button><button onclick="sv()">Save sessions</button><div id="sm"></div>
+</div>
+<script>
+var S=[];
+function $(i){return document.getElementById(i)}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+async function api(p,b){var r=await fetch('/owner/api/'+p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p==='login'?Object.assign({email:($('em')||{}).value||''},b):b)}:{});var j={};try{j=await r.json()}catch(e){}j._s=r.status;return j}
+async function lg(){var j=await api('login',{pass:$('pw').value});if(j.ok){$('L').style.display='none';$('M').style.display='block';ld();ldStats();ls()}else $('lm').textContent=j.error||'Error'}
+var SITE='https://baloch.72-62-196-37.sslip.io';
+function waBtn(ph,key,exp){
+ var n=String(ph||'').replace(/\D/g,'');
+ if(n.indexOf('0')===0)n='92'+n.slice(1);
+ var d=new Date(exp).toLocaleDateString();
+ var days=Math.max(1,Math.round((exp-Date.now())/86400000));
+ var m='السلام علیکم!\nBaloch Trader میں خوش آمدید۔\n\nلاگ اِن کا طریقہ:\n1) یہ لنک کھولیں:\n'+SITE+'\n2) پہلے صفحے پر اوپر والے خانے میں اپنا یہی واٹس ایپ نمبر لکھیں: '+ph+'\n3) نیچے والے خانے میں یہ کی (Key) ڈالیں: '+key+'\n4) UNLOCK دبائیں۔';
+ return '<a style="display:inline-block;margin-top:6px;padding:8px 14px;border-radius:8px;background:#25D366;color:#000;font-weight:700;text-decoration:none" target="_blank" href="https://wa.me/'+n+'?text='+encodeURIComponent(m)+'">WhatsApp</a>'}
+async function gen(){var j=await api('gen',{phone:$('gp').value,days:+$('gd').value});$('go').innerHTML=j.key?'<div class="c">'+esc(j.phone)+'<br><span class="k">'+esc(j.key)+'</span><br><small>Valid till '+new Date(j.exp).toLocaleDateString()+'</small><br>'+waBtn(j.phone,j.key,j.exp)+'</div>':esc(j.error||'Error');ld()}
+async function ldStats(){
+ var j=await api('stats');
+ if(!j||j.error||!j.today){$('st').textContent='Stats unavailable';return}
+ var t=j.today;
+ var c=document.createElement('canvas');c.width=600;c.height=420;
+ var x=c.getContext('2d');
+ x.fillStyle='#0b0d1f';x.fillRect(0,0,600,420);
+ x.textAlign='center';
+ x.fillStyle='#ffd36b';x.font='bold 30px Arial';x.fillText('TODAY RESULT',300,70);
+ x.fillStyle='#9aa3c7';x.font='22px Arial';x.fillText(t.date,300,110);
+ x.font='bold 34px Arial';
+ x.fillStyle='#ffffff';x.fillText('TOTAL TRADES: '+t.total,300,190);
+ x.fillStyle='#3ddc84';x.fillText('WIN: '+t.wins,300,260);
+ x.fillStyle='#ff5c5c';x.fillText('LOSS: '+t.losses,300,330);
+ var u=c.toDataURL('image/png');
+ $('st').innerHTML='<img src="'+u+'" style="max-width:100%;border-radius:10px"><br><a href="'+u+'" download="result-'+t.date+'.png" class="g" style="display:inline-block;margin-top:8px;padding:10px 16px">Download image</a>';
+}
+setInterval(function(){if($('M').style.display==='block')ldStats()},30000);
+async function ld(){var j=await api('users?q='+encodeURIComponent($('q').value));if(j._s===401){location.reload();return}
+$('ul').innerHTML=(j.users||[]).map(function(u){var st=u.blocked?'BLOCKED':(Date.now()>u.exp?'EXPIRED':'ACTIVE');return '<div class="c"><b>'+esc(u.phone)+'</b> · '+st+'<br><span class="k">'+esc(u.key)+'</span><br><small>Till '+new Date(u.exp).toLocaleDateString()+' · Device: '+(u.dev?'bound':'none')+' · IP '+esc(u.lastIp||'-')+'</small><br><button class="g" onclick="act(\'reset\',\''+u.phone+'\')">Reset device</button><button class="g" onclick="act(\'block\',\''+u.phone+'\','+(!u.blocked)+')">'+(u.blocked?'Unblock':'Block')+'</button><button onclick="del(\''+u.phone+'\')">Delete</button>'+waBtn(u.phone,u.key,u.exp)+'</div>'}).join('')}
+async function act(a,p,v){await api(a,{phone:p,blocked:v});ld()}
+async function del(p){if(confirm('Delete '+p+'?')){await api('del',{phone:p});ld()}}
+async function ls(){var j=await api('config');S=j.sessions||[];rs()}
+function rs(){$('ss').innerHTML=S.map(function(s,i){return '<div class="c r"><input type="time" value="'+esc(s.start)+'" onchange="S['+i+'].start=this.value"><input type="number" value="'+s.len+'" onchange="S['+i+'].len=+this.value"><input type="number" value="'+s.max+'" onchange="S['+i+'].max=+this.value"><button class="g" onclick="S.splice('+i+',1);rs()">X</button></div>'}).join('')+'<small>time · minutes · max trades</small>'}
+function addS(){S.push({start:'12:00',len:30,max:10});rs()}
+async function sv(){var j=await api('config',{sessions:S});$('sm').textContent=j.ok?'Saved':(j.error||'Error')}
+</script><script>(function(){
+var M=document.getElementById('M');if(!M)return;
+var kids=Array.prototype.slice.call(M.children);
+var heads=kids.filter(function(e){return e.tagName==='H2'});
+if(heads.length<3)return;
+var panes=[],cur=null;
+kids.forEach(function(e){
+if(e.tagName==='H2'){cur=document.createElement('div');cur.className='pane';cur.setAttribute('data-h',e.textContent);panes.push(cur);M.insertBefore(cur,e)}
+if(cur)cur.appendChild(e);
+});
+var nav=document.createElement('div');nav.id='nav';
+function show(i){panes.forEach(function(p,j){p.classList.toggle('on',i===j)});Array.prototype.forEach.call(nav.children,function(b,j){b.classList.toggle('on',i===j)})}
+panes.forEach(function(p,i){
+var t=p.getAttribute('data-h')||'';var ic='\u{1F4CC}',lb=t.split(' ')[0];
+if(/key/i.test(t)){ic='\u2795';lb='Register'}
+else if(/user/i.test(t)){ic='\u{1F4CB}';lb='Users'}
+else if(/session/i.test(t)){ic='\u23F1';lb='Sessions'}
+var b=document.createElement('button');b.innerHTML='<span>'+ic+'</span>'+lb;b.onclick=function(){show(i)};nav.appendChild(b)});
+document.body.appendChild(nav);document.body.classList.add('has-nav');show(0);
+setInterval(function(){nav.style.display=(getComputedStyle(M).display==='none')?'none':'flex'},400);
+})();</script></body></html>

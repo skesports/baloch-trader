@@ -1,0 +1,10 @@
+.env
+data.json
+trades.json
+*.bak
+*.bak-*
+*.bak[0-9]*
+*.mjs.bak*
+*.html.bak*
+*.js.bak*
+node_modules/
