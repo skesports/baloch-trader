@@ -147,7 +147,7 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;back
 @keyframes bwPing{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1.3)}60%,100%{opacity:0;transform:scale(.8)}}
 @keyframes bwWob{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) translateY(-2px)}}
 @keyframes bwDance{0%,100%{height:14px}50%{height:var(--h)}}
-</style></head>
+</style><style>@keyframes pBl{0%,100%{opacity:1}50%{opacity:.25}}@keyframes cBl{0%,100%{opacity:1}50%{opacity:.6}}.sigon .pairs button.on{animation:pBl .8s infinite}.sigon .chip{animation:cBl 1.6s infinite}</style></head>
 <body><div id="intro"><div class="ring"></div><div><div class="logo"><b class="lb">B</b><svg viewBox="0 0 40 100"><polygon points="26,0 4,56 18,56 8,100 38,38 22,38 34,0" fill="#ffd400" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg><b class="lt">T</b></div><div class="wm"><span class="wg">B</span><span class="wy">ALOCH </span><span class="wr">T</span><span class="wy">RADER</span></div><div class="n">310</div><div class="s">PRECISION · TREND · SIGNALS</div><div class="l"><i></i></div></div></div>
 <div id="flash"></div>
 <div class="wrap">
@@ -163,7 +163,7 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;back
 <div class="tag">LIVE FOREX DATA · UPDATES EVERY MINUTE</div>
 </div>
 <script>
-var P='EUR/USD',C=[],sigEnd=0,open=false;
+var P='EUR/USD',C=[],sigEnd=0,open=false,TF=1,RAW=[];
 var $=function(i){return document.getElementById(i)};
 var cv=$('c'),cx=cv.getContext('2d');
 for(var i=0;i<14;i++){var e=document.createElement('div'),u=i%2==0;e.className='ic '+(u?'u':'d');e.textContent=u?'▲':'▼';e.style.left=(Math.random()*94)+'vw';e.style.fontSize=(24+Math.random()*46)+'px';e.style.animationDuration=(9+Math.random()*10)+'s';e.style.animationDelay=(-Math.random()*16)+'s';document.body.appendChild(e)}
@@ -171,7 +171,7 @@ function ema(a,p){var k=2/(p+1),e=a[0];for(var i=1;i<a.length;i++)e=a[i]*k+e*(1-
 function rsi(a,p){if(a.length<=p)return 50;var g=0,l=0;for(var i=a.length-p;i<a.length;i++){var d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
 function bb(cl,i){var s=Math.max(0,i-19),a=cl.slice(s,i+1),m=a.reduce(function(x,y){return x+y},0)/a.length;var sd=Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m)},0)/a.length);return{m:m,u:m+2*sd,l:m-2*sd}}
 function fx(p){return p.toFixed(P.indexOf('JPY')>-1?3:5)}
-function show(d){$('flash').className=d==='UP'?'up':d==='DOWN'?'dn':'';$('sg').className='sq'+(d==='UP'?' up':d==='DOWN'?' dn':'');$('ar').textContent=d==='DOWN'?'▼':'▲';$('tx').textContent=d||'WAIT';$('cap').textContent=d==='UP'?'UP SIGNAL · TRADE 1 MIN':d==='DOWN'?'DOWN SIGNAL · TRADE 1 MIN':'ANALYZING MARKET'}
+function show(d){document.body.classList.toggle('sigon',!!d);$('flash').className=d==='UP'?'up':d==='DOWN'?'dn':'';$('sg').className='sq'+(d==='UP'?' up':d==='DOWN'?' dn':'');$('ar').textContent=d==='DOWN'?'▼':'▲';$('tx').textContent=d||'WAIT';$('cap').textContent=d==='UP'?'UP SIGNAL · TRADE 1 MIN':d==='DOWN'?'DOWN SIGNAL · TRADE 1 MIN':'ANALYZING MARKET'}
 function draw(){
  var w=cv.width=cv.clientWidth*2,h=cv.height=580;cx.clearRect(0,0,w,h);
  if(!C.length)return;
@@ -209,20 +209,24 @@ async function load(){
   if(j.closed){C=j.candles||[];open=false;sigEnd=0;show(null);var L0=$('live');L0.textContent='CLOSED';L0.className='pill off';if(C.length)draw();return}
   if(!j.candles||!j.candles.length)throw new Error(j.error||'no data');
   var had=C.length,prev=had?C[C.length-1].t:0;
-  C=j.candles;
-  var lastT=C[C.length-1].t;
+  RAW=j.candles;C=agg(RAW,TF);
+  var lastT=RAW[RAW.length-1].t;
   open=(Date.now()-lastT)<5*60000;
   var L=$('live');L.textContent=open?'LIVE':'MARKET CLOSED';L.className='pill'+(open?'':' off');
   
   draw();
  }catch(e){var L=$('live');L.textContent='NO DATA';L.className='pill off'}
 }
+function agg(a,n){if(n<2)return a;var o=[],m=n*60000,k=null,g;a.forEach(function(c){var b=Math.floor(c.t/m);if(b!==k){k=b;g={t:b*m,o:c.o,h:c.h,l:c.l,c:c.c};o.push(g)}else{g.h=Math.max(g.h,c.h);g.l=Math.min(g.l,c.l);g.c=c.c}});return o}
+function setTF(){var c=document.querySelector('.chip');if(c)c.textContent=TF+' MIN';var st=document.getElementById('tfst');if(!st){st=document.createElement('style');st.id='tfst';document.head.appendChild(st)}st.textContent='.sq.up .tx::after,.sq.dn .tx::after{content:"ENTER NOW · '+TF+' MIN"}'}
+async function goTo(h){var btn=null,box=$('pairs');Array.prototype.forEach.call(box.children,function(x){if(x.tagName==='BUTTON'&&x.textContent.replace('/','')===h.symbol)btn=x});if(!btn)return;P=btn.textContent;TF=h.tf||1;C=[];RAW=[];sigEnd=0;show(null);Array.prototype.forEach.call(box.children,function(x){if(x.tagName==='BUTTON')x.className=x===btn?'on':''});try{btn.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}setTF();await load()}
 var SEEN_SIG='';
 async function pollSig(){
  try{
   var r=await fetch('/api/signals'),j=await r.json();
   var me=(P||'').replace('/','');window.BT_STOP=(j.session&&j.session.stoppedId)||'';
-  var hit=(j.signals||[]).filter(function(x){return x.symbol===me})[0];
+  var hit=(j.signals||[]).slice().sort(function(a,b){return b.time-a.time})[0];
+ if(hit&&(hit.symbol!==me||(hit.tf||1)!==TF)){await goTo(hit)}
   if(hit&&open){
    var k=hit.symbol+hit.time;
    if(k!==SEEN_SIG){SEEN_SIG=k;show(hit.signal);sigEnd=Date.now()+60000}
@@ -230,7 +234,7 @@ async function pollSig(){
   var w=await (await fetch('/api/watch')).json();
   var box=document.getElementById('wbox');
   if(!box){box=document.createElement('div');box.id='wbox';box.style.cssText='text-align:center;margin:8px 0;font-size:12px;font-weight:800;color:#ffe27a';var pr=document.getElementById('pairs');if(pr&&pr.parentNode)pr.parentNode.insertBefore(box,pr.nextSibling)}
-  box.innerHTML=w.map(function(x){return '<div style="animation:bwBlink 1s infinite;margin:2px 0">'+x.symbol+' \u00b7 '+x.tf+' MIN \u00b7 '+(x.dir==='UP'?'\u2B06':'\u2B07')+' WATCH</div>'}).join('');
+  box.innerHTML=w.filter(function(x){return x.symbol===me}).map(function(x){return '<div style="animation:bwBlink 1s infinite;margin:2px 0">'+x.symbol+' \u00b7 '+x.tf+' MIN \u00b7 '+(x.dir==='UP'?'\u2B06':'\u2B07')+' WATCH</div>'}).join('');
  }catch(e){}
 }
 setInterval(pollSig,5000);
@@ -242,7 +246,7 @@ setInterval(function(){
 fetch('/api/pairs').then(function(r){return r.json()}).then(function(L){
  var box=$('pairs');
  L.forEach(function(p){var b=document.createElement('button');b.textContent=p;if(p===P)b.className='on';
-  b.onclick=function(){P=p;C=[];sigEnd=0;show(null);Array.prototype.forEach.call(box.children,function(x){x.className=x===b?'on':''});load()};
+  b.onclick=function(){return;P=p;C=[];sigEnd=0;show(null);Array.prototype.forEach.call(box.children,function(x){x.className=x===b?'on':''});load()};
   box.appendChild(b)});
 });
 setTimeout(function(){$('intro').className='out'},3200);$('intro').onclick=function(){this.className='out'};load();sched();
